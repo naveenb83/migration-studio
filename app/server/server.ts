@@ -11,6 +11,7 @@ import { registerConversion } from './routes/conversion';
 import { registerGenieCode } from './routes/geniecode';
 import { registerHandoffs } from './routes/handoffs';
 import { registerSkills } from './routes/skills';
+import { registerSsisViewer } from './routes/ssisviewer';
 import { registerUploads } from './routes/uploads';
 import { registerWork } from './routes/work';
 
@@ -33,6 +34,7 @@ createApp({
     appkit.server.extend((app) => {
       app.use('/api/uploads', express.json({ limit: '12mb' }));
       app.use('/api/skills/upload', express.json({ limit: '8mb' }));
+      app.use('/api/ssis-viewer/load', express.json({ limit: '1mb' }));
       app.use('/api/genie-analyse/upload', express.json({ limit: '30mb' }));
       app.use('/api', express.json({ limit: '2mb' }));
       registerCore(app);
@@ -46,6 +48,7 @@ createApp({
       registerSkills(app);
       registerAgent(app);
       registerHandoffs(app);
+      registerSsisViewer(app);
     });
   },
 }).catch((e: unknown) => {

@@ -23,6 +23,7 @@ export const PAGES: PageDef[] = [
   { id: 'skills', path: '/skills', label: 'Skills library', group: 'Convert', component: lazy(() => import('./skills')) },
   { id: 'genie_results', path: '/genie', label: 'Ask Genie', group: 'Explore', component: lazy(() => import('./genie')) },
   { id: 'own_code', path: '/own-code', label: 'Your own code', group: 'Explore', needsTeam: true, component: lazy(() => import('./owncode')) },
+  { id: 'ssis_viewer', path: '/ssis', label: 'SSIS Viewer', group: 'Explore', needsTeam: true, component: lazy(() => import('./ssisviewer')) },
   { id: 'estate', path: '/estate', label: 'Legacy estate', group: 'Explore', component: lazy(() => import('./estate')) },
   { id: 'task1', path: '/task1', label: 'Trace (optional)', group: 'Optional', needsTeam: true, component: lazy(() => import('./task1')) },
   { id: 'framework', path: '/framework', label: 'Framework files & recheck', group: 'Optional', needsTeam: true, facilitatorOnly: true, component: lazy(() => import('./framework')) },

@@ -15,3 +15,6 @@ __pycache__/
 # generated app build output (AppKit scaffold also ignores dist/)
 app/dist/
 app/build/
+
+# agent worktrees
+.claude/
