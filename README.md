@@ -34,3 +34,6 @@ sql/ scripts/    studio DDL, grants, preflight, pack upload
 - Lakeflow Jobs.
 - Genie.
 - Foundation Model APIs.
+
+## Credits
+- Job Constellation: UI and logic ported from https://github.com/TroyKirkland/JobConstellation by Troy Kirkland, used with the author's permission. See `NOTICE.md`.

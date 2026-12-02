@@ -57,3 +57,19 @@ A tiny expression set evaluated by the client against saved data. Examples:
 - `rules.added>=1`
 
 Unknown rules render as manual checkboxes rather than failing.
+
+## Job Constellation (`constellation`, Explore)
+Route `/constellation-view`. A map of every Databricks job this app can see in the workspace, and how jobs, notebooks,
+tables and pipelines connect (job triggers, `%run` and `notebook.run` chains, shared tables), plus live runs and a
+recent-run feed. The page frames the static Job Constellation UI at `/constellation/index.html`. Its data comes from
+`/api/constellation/*` (environments, check, graph, active, run, snapshot). The API is read-only, and any signed-in user
+can view it.
+
+- **Permission note.** Reads use the app's service principal. Jobs appear only where it has **CAN_VIEW**, and notebooks
+  only where it can read them. Grant those, or the map is missing parts. A missing job is absent, not hidden by the page.
+- **Limits.** A deep scan is capped (`CONSTELLATION_MAX_NOTEBOOK_SCANS`, default 400) and time-boxed to about 85 s. When
+  either cuts the work short, the response has `partial: true` and the page shows a "Partial" tag with the reasons.
+- **Snapshot.** "Download .html" returns one self-contained file (data and libraries inlined). Emails are redacted by default.
+- **Credit.** Ported from Troy Kirkland's Job Constellation, used with permission. See `NOTICE.md`.
+- **Acceptance.** The page loads the map for the workspace. A job the service principal cannot see does not appear. The
+  "Open in a new tab" link opens the same page.

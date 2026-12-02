@@ -7,6 +7,7 @@ import { registerFac } from './routes/fac';
 import { registerRuns } from './routes/runs';
 import { registerAnalyse } from './routes/analyse';
 import { registerConversion } from './routes/conversion';
+import { registerConstellation } from './routes/constellation';
 import { registerGenieCode } from './routes/geniecode';
 import { registerUploads } from './routes/uploads';
 import { registerWork } from './routes/work';
@@ -39,6 +40,7 @@ createApp({
       registerAnalyse(app);
       registerConversion(app);
       registerFac(app);
+      registerConstellation(app);
     });
   },
 }).catch((e: unknown) => {
