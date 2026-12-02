@@ -25,6 +25,7 @@ export const PAGES: PageDef[] = [
   { id: 'own_code', path: '/own-code', label: 'Your own code', group: 'Explore', needsTeam: true, component: lazy(() => import('./owncode')) },
   { id: 'ssis_viewer', path: '/ssis', label: 'SSIS Viewer', group: 'Explore', needsTeam: true, component: lazy(() => import('./ssisviewer')) },
   { id: 'estate', path: '/estate', label: 'Legacy estate', group: 'Explore', component: lazy(() => import('./estate')) },
+  { id: 'constellation', path: '/constellation-view', label: 'Job Constellation', group: 'Explore', component: lazy(() => import('./constellation')) },
   { id: 'task1', path: '/task1', label: 'Trace (optional)', group: 'Optional', needsTeam: true, component: lazy(() => import('./task1')) },
   { id: 'framework', path: '/framework', label: 'Framework files & recheck', group: 'Optional', needsTeam: true, facilitatorOnly: true, component: lazy(() => import('./framework')) },
   { id: 'framework_validate', path: '/framework/validate', label: 'Framework validate', group: 'Optional', needsTeam: true, facilitatorOnly: true, component: lazy(() => import('./task3')) },

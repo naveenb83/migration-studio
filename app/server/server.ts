@@ -8,6 +8,7 @@ import { registerRuns } from './routes/runs';
 import { registerAgent } from './routes/agent';
 import { registerAnalyse } from './routes/analyse';
 import { registerConversion } from './routes/conversion';
+import { registerConstellation } from './routes/constellation';
 import { registerGenieCode } from './routes/geniecode';
 import { registerHandoffs } from './routes/handoffs';
 import { registerSkills } from './routes/skills';
@@ -49,6 +50,7 @@ createApp({
       registerAgent(app);
       registerHandoffs(app);
       registerSsisViewer(app);
+      registerConstellation(app);
     });
   },
 }).catch((e: unknown) => {
