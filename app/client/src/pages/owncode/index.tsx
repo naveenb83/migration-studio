@@ -26,7 +26,7 @@ interface Uploads {
   scan_enabled: boolean;
 }
 
-const ACCEPT = '.sql,.dtsx,.yml,.yaml,.txt,.xml';
+const ACCEPT = '.sql,.dtsx,.yml,.yaml,.txt,.xml,.json,.py,.sh,.ps1,.yxmd,.yxwz,.yxmc,.ktr,.kjb,.bteq';
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 function toBase64(buf: ArrayBuffer): string {

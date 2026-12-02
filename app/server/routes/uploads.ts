@@ -16,14 +16,14 @@ import { logEvent, route } from './util';
 export const uploadsDir = (t: TeamT) => `${teamWorkDir(t)}/uploads`;
 const scanDir = (t: TeamT) => `${uploadsDir(t)}/.scan`;
 const NAME = /^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,150}$/;
-const EXT = /\.(sql|dtsx|ya?ml|txt|xml)$/i;
+const EXT = /\.(sql|dtsx|ya?ml|txt|xml|yxmd|yxwz|yxmc|json|py|ktr|kjb|bteq|sh|ps1)$/i;
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_FILES = 200;
 const SCAN_TABLES = ['estate_inventory', 'estate_packages', 'estate_dataflows', 'estate_statements', 'estate_refs', 'estate_schedules', 'estate_landing', 'estate_blocker_map'];
 
 function checkName(name: string): string {
   if (!NAME.test(name) || name.includes('..') || name.endsWith('.meta.json')) throw new HttpError(400, 'Use a plain file name (letters, digits, spaces, . _ - ( ) +).');
-  if (!EXT.test(name)) throw new HttpError(400, 'Allowed file types: .sql, .dtsx, .yml, .yaml, .txt, .xml');
+  if (!EXT.test(name)) throw new HttpError(400, 'Allowed file types: .sql, .dtsx, .yml, .yaml, .txt, .xml, .json, .py, .sh, .ps1, Alteryx .yxmd/.yxwz/.yxmc, Pentaho .ktr/.kjb, Teradata .bteq');
   return name;
 }
 

@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!-- Fictional SSIS package for the Migration Studio e2e test. -->
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts" DTS:refId="Package" DTS:CreationName="Microsoft.Package" DTS:DTSID="{11111111-1111-1111-1111-111111111111}" DTS:ExecutableType="Microsoft.Package" DTS:ObjectName="LoadOrders">
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[Warehouse]" DTS:CreationName="OLEDB" DTS:DTSID="{22222222-2222-2222-2222-222222222222}" DTS:ObjectName="Warehouse">
+      <DTS:ObjectData><DTS:ConnectionManager DTS:ConnectionString="Data Source=sql01;Initial Catalog=Sales;Provider=SQLNCLI11.1;Integrated Security=SSPI;" /></DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable DTS:CreationName="" DTS:DTSID="{33333333-3333-3333-3333-333333333333}" DTS:Namespace="User" DTS:ObjectName="LoadDate"><DTS:VariableValue DTS:DataType="7">2026-01-01</DTS:VariableValue></DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:refId="Package\Truncate staging" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:DTSID="{44444444-4444-4444-4444-444444444444}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:ObjectName="Truncate staging">
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" SQLTask:Connection="{22222222-2222-2222-2222-222222222222}" SQLTask:SqlStatementSource="TRUNCATE TABLE stg.orders;" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Load orders" DTS:CreationName="Microsoft.Pipeline" DTS:DTSID="{55555555-5555-5555-5555-555555555555}" DTS:ExecutableType="Microsoft.Pipeline" DTS:ObjectName="Load orders">
+      <DTS:ObjectData>
+        <pipeline version="1">
+          <components>
+            <component refId="Package\Load orders\Orders source" componentClassID="Microsoft.OLEDBSource" name="Orders source">
+              <properties><property name="SqlCommand">SELECT order_id, region, amount, status FROM src.orders WHERE order_date &gt;= ?</property><property name="AccessMode">2</property></properties>
+              <connections><connection refId="Package\Load orders\Orders source.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Warehouse]" name="OleDbConnection" /></connections>
+              <outputs><output refId="Package\Load orders\Orders source.Outputs[OLE DB Source Output]" name="OLE DB Source Output"><outputColumns>
+                <outputColumn refId="Package\Load orders\Orders source.Outputs[OLE DB Source Output].Columns[order_id]" name="order_id" dataType="i4" />
+                <outputColumn refId="Package\Load orders\Orders source.Outputs[OLE DB Source Output].Columns[amount]" name="amount" dataType="numeric" precision="12" scale="2" />
+              </outputColumns></output></outputs>
+            </component>
+            <component refId="Package\Load orders\Add band" componentClassID="Microsoft.DerivedColumn" name="Add band">
+              <inputs><input refId="Package\Load orders\Add band.Inputs[Derived Column Input]" name="Derived Column Input" /></inputs>
+              <outputs><output refId="Package\Load orders\Add band.Outputs[Derived Column Output]" name="Derived Column Output"><outputColumns>
+                <outputColumn refId="Package\Load orders\Add band.Outputs[Derived Column Output].Columns[amount_band]" name="amount_band" dataType="wstr" length="10"><properties><property name="Expression">amount &gt;= 100 ? "Large" : "Small"</property><property name="FriendlyExpression">amount &gt;= 100 ? "Large" : "Small"</property></properties></outputColumn>
+              </outputColumns></output></outputs>
+            </component>
+            <component refId="Package\Load orders\Staging orders" componentClassID="Microsoft.OLEDBDestination" name="Staging orders">
+              <properties><property name="OpenRowset">[stg].[orders]</property></properties>
+              <connections><connection refId="Package\Load orders\Staging orders.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Warehouse]" name="OleDbConnection" /></connections>
+              <inputs><input refId="Package\Load orders\Staging orders.Inputs[OLE DB Destination Input]" name="OLE DB Destination Input" /></inputs>
+            </component>
+          </components>
+          <paths>
+            <path refId="Package\Load orders.Paths[OLE DB Source Output]" startId="Package\Load orders\Orders source.Outputs[OLE DB Source Output]" endId="Package\Load orders\Add band.Inputs[Derived Column Input]" name="OLE DB Source Output" />
+            <path refId="Package\Load orders.Paths[Derived Column Output]" startId="Package\Load orders\Add band.Outputs[Derived Column Output]" endId="Package\Load orders\Staging orders.Inputs[OLE DB Destination Input]" name="Derived Column Output" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{66666666-6666-6666-6666-666666666666}" DTS:From="Package\Truncate staging" DTS:To="Package\Load orders" DTS:ObjectName="Constraint" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

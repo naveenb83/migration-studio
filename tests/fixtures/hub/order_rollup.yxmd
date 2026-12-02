@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<!-- Fictional Alteryx workflow for the Migration Studio e2e test: orders -> shipped only -> amount band -> totals by region. -->
+<AlteryxDocument yxmdVer="2023.1">
+  <Nodes>
+    <Node ToolID="1">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.TextInput.TextInput"><Position x="54" y="54" /></GuiSettings>
+      <Properties>
+        <Configuration>
+          <NumRows value="5" />
+          <Fields><Field name="order_id" /><Field name="region" /><Field name="amount" /><Field name="status" /></Fields>
+          <Data>
+            <r><c>1001</c><c>North</c><c>120.50</c><c>Shipped</c></r>
+            <r><c>1002</c><c>North</c><c>80.00</c><c>Cancelled</c></r>
+            <r><c>1003</c><c>South</c><c>310.25</c><c>shipped</c></r>
+            <r><c>1004</c><c>South</c><c>45.00</c><c>Shipped</c></r>
+            <r><c>1005</c><c>West</c><c>999.99</c><c>Pending</c></r>
+          </Data>
+        </Configuration>
+        <Annotation DisplayMode="0"><DefaultAnnotationText>Orders (sample)</DefaultAnnotationText></Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxTextInput" />
+    </Node>
+    <Node ToolID="2">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Filter.Filter"><Position x="162" y="54" /></GuiSettings>
+      <Properties>
+        <Configuration>
+          <Expression>[status] = "Shipped"</Expression>
+          <Mode>Custom</Mode>
+        </Configuration>
+        <Annotation DisplayMode="0"><DefaultAnnotationText>Shipped orders only</DefaultAnnotationText></Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFilter" />
+    </Node>
+    <Node ToolID="3">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Formula.Formula"><Position x="270" y="54" /></GuiSettings>
+      <Properties>
+        <Configuration>
+          <FormulaFields>
+            <FormulaField expression="IIF(ToNumber([amount]) &gt;= 100, &quot;Large&quot;, &quot;Small&quot;)" field="amount_band" size="10" type="V_String" />
+            <FormulaField expression="Round(ToNumber([amount]), 0.1)" field="amount_rounded" size="8" type="Double" />
+          </FormulaFields>
+        </Configuration>
+        <Annotation DisplayMode="0"><DefaultAnnotationText>Band and round</DefaultAnnotationText></Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxFormula" />
+    </Node>
+    <Node ToolID="4">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.Summarize.Summarize"><Position x="378" y="54" /></GuiSettings>
+      <Properties>
+        <Configuration>
+          <SummarizeFields>
+            <SummarizeField field="region" action="GroupBy" rename="region" />
+            <SummarizeField field="amount_band" action="GroupBy" rename="amount_band" />
+            <SummarizeField field="amount_rounded" action="Sum" rename="total_amount" />
+            <SummarizeField field="order_id" action="Count" rename="orders" />
+          </SummarizeFields>
+        </Configuration>
+        <Annotation DisplayMode="0"><DefaultAnnotationText>Totals by region and band</DefaultAnnotationText></Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxSummarize" />
+    </Node>
+    <Node ToolID="5">
+      <GuiSettings Plugin="AlteryxBasePluginsGui.DbFileOutput.DbFileOutput"><Position x="486" y="54" /></GuiSettings>
+      <Properties>
+        <Configuration>
+          <File FileFormat="23">odbc:DSN=Warehouse;|||dbo.region_order_totals</File>
+          <FormatSpecificOptions><OutputOption>Overwrite</OutputOption></FormatSpecificOptions>
+        </Configuration>
+        <Annotation DisplayMode="0"><DefaultAnnotationText>Write region_order_totals</DefaultAnnotationText></Annotation>
+      </Properties>
+      <EngineSettings EngineDll="AlteryxBasePluginsEngine.dll" EngineDllEntryPoint="AlteryxDbFileOutput" />
+    </Node>
+  </Nodes>
+  <Connections>
+    <Connection><Origin ToolID="1" Connection="Output" /><Destination ToolID="2" Connection="Input" /></Connection>
+    <Connection><Origin ToolID="2" Connection="True" /><Destination ToolID="3" Connection="Input" /></Connection>
+    <Connection><Origin ToolID="3" Connection="Output" /><Destination ToolID="4" Connection="Input" /></Connection>
+    <Connection><Origin ToolID="4" Connection="Output" /><Destination ToolID="5" Connection="Input" /></Connection>
+  </Connections>
+  <Properties><Metadata><Name>order_rollup</Name></Metadata></Properties>
+</AlteryxDocument>
