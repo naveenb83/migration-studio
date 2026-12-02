@@ -5,7 +5,7 @@ export interface PageDef {
   id: string;
   path: string;
   label: string;
-  group: 'Start' | 'Tasks' | 'Explore' | 'Optional' | 'Wrap up' | 'Facilitator';
+  group: 'Start' | 'Tasks' | 'Convert' | 'Explore' | 'Optional' | 'Wrap up' | 'Facilitator';
   facilitatorOnly?: boolean;
   needsTeam?: boolean;
   component: LazyExoticComponent<ComponentType>;
@@ -19,6 +19,7 @@ export const PAGES: PageDef[] = [
   { id: 'task2', path: '/task2', label: '2 · Convert & run', group: 'Tasks', needsTeam: true, component: lazy(() => import('./task2')) },
   { id: 'task3', path: '/task3', label: '3 · Validate', group: 'Tasks', needsTeam: true, component: lazy(() => import('./validate')) },
   { id: 'task4', path: '/task4', label: '4 · Prove', group: 'Tasks', needsTeam: true, component: lazy(() => import('./prove')) },
+  { id: 'skills', path: '/skills', label: 'Skills library', group: 'Convert', component: lazy(() => import('./skills')) },
   { id: 'genie_results', path: '/genie', label: 'Ask Genie', group: 'Explore', component: lazy(() => import('./genie')) },
   { id: 'own_code', path: '/own-code', label: 'Your own code', group: 'Explore', needsTeam: true, component: lazy(() => import('./owncode')) },
   { id: 'estate', path: '/estate', label: 'Legacy estate', group: 'Explore', component: lazy(() => import('./estate')) },
@@ -32,4 +33,4 @@ export const PAGES: PageDef[] = [
   { id: 'presenter', path: '/presenter', label: 'Presenter', group: 'Facilitator', facilitatorOnly: true, component: lazy(() => import('./presenter')) },
 ];
 
-export const GROUPS: PageDef['group'][] = ['Start', 'Tasks', 'Explore', 'Optional', 'Wrap up', 'Facilitator'];
+export const GROUPS: PageDef['group'][] = ['Start', 'Tasks', 'Convert', 'Explore', 'Optional', 'Wrap up', 'Facilitator'];

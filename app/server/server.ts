@@ -8,6 +8,7 @@ import { registerRuns } from './routes/runs';
 import { registerAnalyse } from './routes/analyse';
 import { registerConversion } from './routes/conversion';
 import { registerGenieCode } from './routes/geniecode';
+import { registerSkills } from './routes/skills';
 import { registerUploads } from './routes/uploads';
 import { registerWork } from './routes/work';
 
@@ -29,6 +30,7 @@ createApp({
     console.log(`[studio] pack '${p.engagement.title}' loaded: ${p.teams.length} teams + demo; build ${cfg.buildVersion}`);
     appkit.server.extend((app) => {
       app.use('/api/uploads', express.json({ limit: '12mb' }));
+      app.use('/api/skills/upload', express.json({ limit: '8mb' }));
       app.use('/api/genie-analyse/upload', express.json({ limit: '30mb' }));
       app.use('/api', express.json({ limit: '2mb' }));
       registerCore(app);
@@ -39,6 +41,7 @@ createApp({
       registerAnalyse(app);
       registerConversion(app);
       registerFac(app);
+      registerSkills(app);
     });
   },
 }).catch((e: unknown) => {
