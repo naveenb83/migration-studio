@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { Alert, AlertDescription, Tabs, TabsContent, TabsList, TabsTrigger } from '@databricks/appkit-ui/react';
 import { PageHeader, Section } from '@/components/common';
 import AgentTab from './AgentTab';
+import GenieTab from './GenieTab';
 
 function GenieMigrateTab() {
   return (
@@ -30,17 +31,21 @@ export default function ConvertPage() {
       <Alert>
         <AlertDescription>
           Pick the route that fits the code. Use <b>Genie Migrate</b> for what it supports. For other sources (Alteryx, Informatica and so on), use the <b>conversion
-          agent</b> with a skill from the <Link className="underline" to="/skills">Skills library</Link>. Every route lands in your drafts. From there, review,
+          agent</b> or <b>Genie Code / Genie CLI</b> with a skill from the <Link className="underline" to="/skills">Skills library</Link>. Every route lands in your drafts. From there, review,
           run and validate against legacy as usual.
         </AlertDescription>
       </Alert>
       <Tabs defaultValue="agent">
         <TabsList>
           <TabsTrigger value="agent">Conversion agent</TabsTrigger>
+          <TabsTrigger value="genie">Genie Code &amp; CLI</TabsTrigger>
           <TabsTrigger value="genie_migrate">Genie Migrate</TabsTrigger>
         </TabsList>
         <TabsContent value="agent">
           <AgentTab />
+        </TabsContent>
+        <TabsContent value="genie">
+          <GenieTab />
         </TabsContent>
         <TabsContent value="genie_migrate">
           <GenieMigrateTab />

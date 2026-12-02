@@ -9,6 +9,7 @@ import { registerAgent } from './routes/agent';
 import { registerAnalyse } from './routes/analyse';
 import { registerConversion } from './routes/conversion';
 import { registerGenieCode } from './routes/geniecode';
+import { registerHandoffs } from './routes/handoffs';
 import { registerSkills } from './routes/skills';
 import { registerUploads } from './routes/uploads';
 import { registerWork } from './routes/work';
@@ -44,6 +45,7 @@ createApp({
       registerFac(app);
       registerSkills(app);
       registerAgent(app);
+      registerHandoffs(app);
     });
   },
 }).catch((e: unknown) => {

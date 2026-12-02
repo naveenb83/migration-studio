@@ -1,28 +1,14 @@
 /** Conversion agent: pick a skill and legacy files, the app's agent converts them, a person reviews and saves. */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Alert, AlertDescription, Badge, Button, Checkbox, Dialog, DialogContent, DialogHeader, DialogTitle, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@databricks/appkit-ui/react';
+import { Alert, AlertDescription, Badge, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@databricks/appkit-ui/react';
 import { Bot, CircleStop, Eye, FileCheck2, Play, RefreshCw } from 'lucide-react';
 import { AiBadge, EmptyState, ErrorState, Loading, Section, fmtTime, notify } from '@/components/common';
 import { CodeView } from '@/components/common/CodeView';
 import { api } from '@/lib/api';
 import { useApi, useInterval } from '@/lib/poll';
+import { ChoiceFields, kb, SourcePicker, togglePick, type Choice, type Options } from './shared';
 
-interface SourceRef {
-  id: string;
-  origin: 'upload' | 'legacy' | 'genie_in';
-  name: string;
-  bytes: number;
-}
-interface Options {
-  configured: boolean;
-  model: string | null;
-  targets: Array<{ id: string; label: string }>;
-  skills: Array<{ name: string; description: string }>;
-  sources: SourceRef[];
-  scope: { sandbox: string; read_schemas: string[] } | null;
-  limits: { max_sources: number; max_turns: number };
-}
 interface RunSummary {
   id: string;
   status: string;
@@ -59,9 +45,7 @@ interface Run {
   usage: { turns: number; prompt_tokens: number; completion_tokens: number };
 }
 
-const ORIGIN: Record<string, string> = { upload: 'Your own code', legacy: 'Legacy code', genie_in: 'Genie Migrate input' };
 const STATUS_TONE: Record<string, string> = { running: 'bg-blue-600', done: 'bg-emerald-600', failed: 'bg-red-600', cancelled: 'bg-slate-500', interrupted: 'bg-amber-600' };
-const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 export function StatusBadge({ status }: { status: string }) {
   return <Badge className={STATUS_TONE[status] ?? ''}>{status}</Badge>;
@@ -235,33 +219,22 @@ function RunDetail({ id, onChanged }: { id: string; onChanged: () => void }) {
 export default function AgentTab() {
   const o = useApi<Options>('/api/agent/options');
   const runs = useApi<{ runs: RunSummary[] }>('/api/agent/runs');
-  const [skill, setSkill] = useState<string>('');
-  const [target, setTarget] = useState('dbsql');
-  const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [filter, setFilter] = useState('');
-  const [instructions, setInstructions] = useState('');
+  const [choice, setChoice] = useState<Choice>({ skill: '', target: 'dbsql', instructions: '', picked: new Set() });
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const opts = o.data;
 
   useEffect(() => {
-    if (opts && !skill && opts.skills[0]) setSkill(opts.skills[0].name);
-  }, [opts, skill]);
+    if (opts && !choice.skill && opts.skills[0]) setChoice((c) => ({ ...c, skill: opts.skills[0].name }));
+  }, [opts, choice.skill]);
   useEffect(() => {
     if (!selected && runs.data?.runs[0]) setSelected(runs.data.runs[0].id);
   }, [runs.data, selected]);
 
-  const groups = useMemo(() => {
-    const f = filter.trim().toLowerCase();
-    const g: Record<string, SourceRef[]> = {};
-    for (const s of opts?.sources ?? []) if (!f || s.name.toLowerCase().includes(f)) (g[s.origin] ??= []).push(s);
-    return g;
-  }, [opts, filter]);
-
   async function start() {
     setBusy(true);
     try {
-      const r = await api.post<{ id: string }>('/api/agent/runs', { skill, sources: [...picked], target, instructions });
+      const r = await api.post<{ id: string }>('/api/agent/runs', { skill: choice.skill, sources: [...choice.picked], target: choice.target, instructions: choice.instructions });
       notify.ok('Conversion started. It usually takes a few minutes.');
       setSelected(r.id);
       void runs.reload();
@@ -275,14 +248,6 @@ export default function AgentTab() {
   if (o.loading && !opts) return <Loading rows={5} />;
   if (o.error) return <ErrorState error={o.error} retry={() => void o.reload()} />;
   if (!opts) return null;
-  const skillDesc = opts.skills.find((s) => s.name === skill)?.description;
-  const toggle = (id: string) =>
-    setPicked((p) => {
-      const n = new Set(p);
-      if (n.has(id)) n.delete(id);
-      else if (n.size < opts.limits.max_sources) n.add(id);
-      return n;
-    });
 
   return (
     <div className="space-y-4">
@@ -307,80 +272,12 @@ export default function AgentTab() {
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="space-y-3">
-              <div className="space-y-1">
-                <Label>Skill</Label>
-                <Select value={skill} onValueChange={setSkill}>
-                  <SelectTrigger aria-label="Skill">
-                    <SelectValue placeholder="Pick a skill" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {opts.skills.map((s) => (
-                      <SelectItem key={s.name} value={s.name}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {skillDesc && <div className="text-xs text-muted-foreground">{skillDesc}</div>}
-              </div>
-              <div className="space-y-1">
-                <Label>Convert to</Label>
-                <Select value={target} onValueChange={setTarget}>
-                  <SelectTrigger aria-label="Target">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {opts.targets.map((t) => (
-                      <SelectItem key={t.id} value={t.id}>
-                        {t.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <Label>Extra instructions (optional)</Label>
-                <Textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="For example: one view per step, keep the legacy column names, write the final table to the sandbox." className="min-h-20" />
-              </div>
-              {opts.scope && (
-                <div className="text-xs text-muted-foreground">
-                  The agent may read {opts.scope.read_schemas.join(', ')} and write only to {opts.scope.sandbox}.
-                </div>
-              )}
-              <Button onClick={() => void start()} disabled={busy || !skill || picked.size === 0 || !opts.configured}>
-                <Play className="mr-1 h-4 w-4" /> Start conversion ({picked.size} file{picked.size === 1 ? '' : 's'})
+              <ChoiceFields opts={opts} value={choice} onChange={setChoice} />
+              <Button onClick={() => void start()} disabled={busy || !choice.skill || choice.picked.size === 0 || !opts.configured}>
+                <Play className="mr-1 h-4 w-4" /> Start conversion ({choice.picked.size} file{choice.picked.size === 1 ? '' : 's'})
               </Button>
             </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Label className="shrink-0">Legacy files</Label>
-                <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="filter" className="h-8" />
-                <Button size="sm" variant="ghost" onClick={() => void o.reload()} aria-label="Refresh files">
-                  <RefreshCw className="h-4 w-4" />
-                </Button>
-              </div>
-              {opts.sources.length === 0 ? (
-                <EmptyState title="No legacy files yet">
-                  Upload them on <Link className="underline" to="/own-code">Your own code</Link>.
-                </EmptyState>
-              ) : (
-                <div className="max-h-80 space-y-3 overflow-y-auto rounded-md border p-2">
-                  {Object.entries(groups).map(([origin, list]) => (
-                    <div key={origin}>
-                      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{ORIGIN[origin] ?? origin}</div>
-                      {list.map((s) => (
-                        <label key={s.id} className="flex items-center gap-2 py-0.5 text-sm">
-                          <Checkbox checked={picked.has(s.id)} onCheckedChange={() => toggle(s.id)} />
-                          <span className="font-mono text-xs">{s.name}</span>
-                          <span className="text-xs text-muted-foreground">{kb(s.bytes)}</span>
-                        </label>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              )}
-              <div className="text-xs text-muted-foreground">Up to {opts.limits.max_sources} files per conversion. Smaller, related sets convert better.</div>
-            </div>
+            <SourcePicker sources={opts.sources} picked={choice.picked} max={opts.limits.max_sources} onToggle={(id) => setChoice((c) => ({ ...c, picked: togglePick(c.picked, id, opts.limits.max_sources) }))} onRefresh={() => void o.reload()} />
           </div>
         )}
       </Section>
