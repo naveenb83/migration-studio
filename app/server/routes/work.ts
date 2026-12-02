@@ -10,8 +10,8 @@ import { validateTeamFile, type ManifestItem } from '../lib/validate';
 import { uploadedText } from './uploads';
 import { logEvent, route, SAFE_NAME } from './util';
 
-const SOURCES = ['team_edit', 'genie_migrate', 'genie_code', 'pasted', 'assistant_draft', 'prepared_example', 'seed'] as const;
-type Source = (typeof SOURCES)[number];
+export const SOURCES = ['team_edit', 'genie_migrate', 'genie_code', 'genie_code_job', 'genie_cli', 'agent', 'pasted', 'assistant_draft', 'prepared_example', 'seed'] as const;
+export type Source = (typeof SOURCES)[number];
 
 export interface Meta {
   source: Source;

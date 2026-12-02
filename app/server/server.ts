@@ -5,6 +5,7 @@ import { loadPack } from './lib/pack';
 import { registerCore } from './routes/core';
 import { registerFac } from './routes/fac';
 import { registerRuns } from './routes/runs';
+import { registerAgent } from './routes/agent';
 import { registerAnalyse } from './routes/analyse';
 import { registerConversion } from './routes/conversion';
 import { registerGenieCode } from './routes/geniecode';
@@ -42,6 +43,7 @@ createApp({
       registerConversion(app);
       registerFac(app);
       registerSkills(app);
+      registerAgent(app);
     });
   },
 }).catch((e: unknown) => {

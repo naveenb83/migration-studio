@@ -73,6 +73,13 @@ function expanded(team: TeamT): ConvCfg {
   return out;
 }
 
+/** The team's sandbox and the schemas converted code may read (null when the pack has no conversion settings). */
+export function conversionScope(team: TeamT): { sandbox: string; read_schemas: string[] } | null {
+  if (!(pack() as { conversion?: ConvCfg }).conversion) return null;
+  const e = expanded(team);
+  return { sandbox: e.sandbox, read_schemas: e.read_schemas };
+}
+
 async function overridesFor(teamId: string): Promise<Overrides> {
   const rows = await query<{ payload: string }>(
     `SELECT CAST(payload AS STRING) AS payload FROM ${fq('latest_entries')} WHERE team_id = :team AND kind = 'conversion_mapping' AND entry_key = 'mapping'`,

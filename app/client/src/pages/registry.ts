@@ -19,6 +19,7 @@ export const PAGES: PageDef[] = [
   { id: 'task2', path: '/task2', label: '2 · Convert & run', group: 'Tasks', needsTeam: true, component: lazy(() => import('./task2')) },
   { id: 'task3', path: '/task3', label: '3 · Validate', group: 'Tasks', needsTeam: true, component: lazy(() => import('./validate')) },
   { id: 'task4', path: '/task4', label: '4 · Prove', group: 'Tasks', needsTeam: true, component: lazy(() => import('./prove')) },
+  { id: 'convert', path: '/convert', label: 'Convert (all routes)', group: 'Convert', needsTeam: true, component: lazy(() => import('./convert')) },
   { id: 'skills', path: '/skills', label: 'Skills library', group: 'Convert', component: lazy(() => import('./skills')) },
   { id: 'genie_results', path: '/genie', label: 'Ask Genie', group: 'Explore', component: lazy(() => import('./genie')) },
   { id: 'own_code', path: '/own-code', label: 'Your own code', group: 'Explore', needsTeam: true, component: lazy(() => import('./owncode')) },

@@ -77,6 +77,9 @@ const PROV: Record<string, string> = {
   team_edit: 'Team edit',
   genie_migrate: 'Genie Migrate',
   genie_code: 'Genie Code',
+  genie_code_job: 'Genie Code (job)',
+  genie_cli: 'Genie CLI',
+  agent: 'Conversion agent (AI draft)',
   pasted: 'Pasted in',
   assistant_draft: 'AI draft',
   prepared_example: 'Prepared example',
@@ -85,7 +88,7 @@ const PROV: Record<string, string> = {
 export function ProvenanceChip({ source }: { source?: string | null }) {
   const s = source ?? 'seed';
   return (
-    <Badge variant="secondary" className={s === 'assistant_draft' || s === 'prepared_example' ? 'border border-violet-300' : ''}>
+    <Badge variant="secondary" className={s === 'assistant_draft' || s === 'prepared_example' || s === 'agent' ? 'border border-violet-300' : ''}>
       {PROV[s] ?? s}
     </Badge>
   );
